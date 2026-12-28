@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#20242b">
+<title>FRX EAX Console</title>
+<style>
+:root{--red:#c9272e;--red2:#8f101b;--blue:#2867bd;--ink:#20242b;--paper:#ececf1;--line:#b8bbc4;--muted:#606571}
+*{box-sizing:border-box}body{margin:0;background:#101116;color:#151820;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:760px;margin:0 auto;background:var(--paper);min-height:100vh;box-shadow:0 0 35px #0008}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:linear-gradient(#fff,#d9dbe1);border-bottom:1px solid #9ea2ab}
+.logo{font-weight:1000;font-size:clamp(17px,4.8vw,25px);letter-spacing:.5px;color:#202936;line-height:1.05}.logo small{display:block;font-size:10px;letter-spacing:2px;color:#626978;margin-top:4px}
+.device{max-width:48%;background:#f8f8fa;border:1px solid #9ba1ad;border-radius:7px;padding:10px 8px;font-size:13px;font-weight:800;color:#1d2632}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#2462b2;padding:5px}
+.tab{border:1px solid #a7b8d8;border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(#dce8fa,#b7cbea);color:#1b2c43;font-weight:800;padding:10px 2px;min-height:70px;font-size:12px}
+.tab b{display:block;font-size:20px;margin-bottom:3px}.tab.active{background:#f5f5f8;color:#1c2c45;box-shadow:inset 0 3px 0 #fff}
+.intro{padding:13px 15px 4px;font-size:14px;line-height:1.65;color:#333943}
+.enable{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:10px 15px}.enable input{width:19px;height:19px;accent-color:#2368bf}
+main{padding:0 13px 18px}.panel{background:#f6f5f8;border:1px solid #b9bac3;padding:13px;margin:10px 0;box-shadow:inset 0 1px #fff}
+.panel h2{font-size:16px;margin:0 0 12px;color:#222a36}.panel h2 small{display:block;color:#555e6d;font-size:12px;margin-top:3px}
+.envgrid{display:grid;grid-template-columns:minmax(125px,.75fr) minmax(0,1.5fr);gap:12px}
+.presets{height:250px;overflow:auto;border:2px solid #7d818b;background:#fff;display:flex;flex-direction:column;padding:3px}
+.preset{background:white;border:0;text-align:left;color:#16191f;padding:7px 9px;font-size:14px;min-height:31px}
+.preset.active{background:#2165bd;color:white}
+.active-label{font-size:12px;color:#5a5e68;font-weight:700;line-height:1.6;margin-bottom:6px}
+.amountbox{border:1px solid #b9bac3;background:linear-gradient(135deg,#f3eff3,#fff);padding:13px;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
+.amount-title{font-size:15px;font-weight:800}.amount-num{font-size:26px;font-weight:900;color:#1d5cae;text-align:right}
+input[type=range]{width:100%;accent-color:#2867bd;min-width:0;height:28px}
+.range-line{display:grid;grid-template-columns:1fr 42px;align-items:center;gap:8px}
+.splash{margin:auto;text-align:center;color:#a81925;text-shadow:0 2px #fff;font-size:clamp(36px,10vw,66px);font-weight:1000;letter-spacing:2px;opacity:.85}
+.splash small{display:block;font-size:12px;color:#555;font-weight:700;letter-spacing:1px}
+.control{display:grid;grid-template-columns:minmax(92px, .8fr) minmax(0,1.7fr) 62px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #d3d2d9}
+.control:last-child{border:0}.control label{font-size:13px;font-weight:750}.control label small{display:block;color:#646a76;font-weight:400;margin-top:3px}.val{font-size:13px;font-weight:900;color:#225ca5;text-align:left;white-space:nowrap}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.btn{border:1px solid #9da2ad;border-radius:8px;background:linear-gradient(#fff,#d8dbe2);color:#1b2533;font-weight:900;padding:12px 8px;font-size:14px;min-height:48px}
+.btn.primary{background:linear-gradient(#3479cb,#174b91);border-color:#164889;color:white}.btn.stop{background:linear-gradient(#d74a50,#991b26);border-color:#891620;color:white}
+.btn:disabled{opacity:.45}
+.status{text-align:center;font-size:12px;color:#34465e;min-height:20px;padding:5px}
+.meter{height:8px;background:#d0d1d7;border:1px solid #aeb1bb;overflow:hidden;border-radius:8px}.meter span{display:block;width:0;height:100%;background:linear-gradient(90deg,#2465b8,#e0353d)}
+.file{width:100%;font-size:12px}.note{background:#e4e6eb;border:1px solid #c3c6ce;padding:10px;font-size:12px;line-height:1.7;color:#4b5260}
+.hidden{display:none}footer{background:#252a33;color:#d5d8df;text-align:center;padding:12px;font-size:11px}
+@media(max-width:390px){.envgrid{grid-template-columns:116px minmax(0,1fr);gap:7px}.presets{height:230px}.control{grid-template-columns:82px minmax(0,1fr) 54px;gap:5px}.control label,.val{font-size:11px}.amountbox{min-height:230px}.tab{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="logo">FRX EAX <small>ADVANCED AUDIO CONSOLE</small></div>
+  <select class="device" id="device"><option>FRX EAX · Mobile Audio</option><option>Sound Blaster Style</option></select>
+</header>
+<nav class="tabs">
+ <button class="tab active" data-tab="effects"><b>◉</b>Effects<br>المؤثرات</button>
+ <button class="tab" data-tab="voice"><b>♫</b>Voice<br>الصوت</button>
+ <button class="tab" data-tab="music"><b>▣</b>Music<br>الموسيقى</button>
+ <button class="tab" data-tab="clean"><b>✧</b>Clean-up<br>تنقية</button>
+</nav>
+<p class="intro">Audio Effects Console — مؤثرات صوتية قابلة للتحكم للميكروفون والملفات الصوتية.</p>
+<label class="enable"><input id="enabled" type="checkbox" checked> Enable Audio Effects / تفعيل المؤثرات</label>
+<main>
+<section class="tabpage" id="effects">
+ <div class="envgrid">
+  <div class="panel">
+   <h2>Environment <small>البيئة الصوتية</small></h2>
+   <div class="active-label">Active Preset:<br><strong id="presetName">Haunted Cavern</strong></div>
+   <div class="presets" id="presets">
+    <button class="preset" data-p="auditorium">Auditorium</button>
+    <button class="preset" data-p="ballpark">Ball Park</button>
+    <button class="preset" data-p="bathroom">Bathroom</button>
+    <button class="preset" data-p="cathedral">Cathedral</button>
+    <button class="preset" data-p="chapel">Chapel</button>
+    <button class="preset" data-p="church">Church</button>
+    <button class="preset" data-p="concert">Concert Hall</button>
+    <button class="preset" data-p="garage">Garage</button>
+    <button class="preset active" data-p="cave">Haunted Cavern</button>
+    <button class="preset" data-p="arena">Indoor Arena</button>
+    <button class="preset" data-p="jazz">Jazz Club</button>
+    <button class="preset" data-p="silver">Silver Card</button>
+   </div>
+  </div>
+  <div class="amountbox">
+   <div><div class="amount-title">Effects Amount</div><div class="amount-num" id="amountText">85</div>
+    <div class="range-line"><input id="amount" type="range" min="0" max="100" value="85"><b>100</b></div>
+   </div>
+   <div class="splash">EAX<small>FRX AUDIO ENGINE</small></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>Advanced Effects <small>تحكم متقدم بالمؤثرات</small></h2>
+  <div class="control"><label>Echo<small>الصدى</small></label><input id="echo" type="range" min="0" max="100" value="72"><span class="val" id="echoV">72%</span></div>
+  <div class="control"><label>Delay Time<small>زمن التأخير</small></label><input id="delay" type="range" min="60" max="900" step="10" value="420"><span class="val" id="delayV">420ms</span></div>
+  <div class="control"><label>Feedback<small>التغذية الراجعة</small></label><input id="feedback" type="range" min="0" max="75" value="48"><span class="val" id="feedbackV">48%</span></div>
+  <div class="control"><label>Reverb Decay<small>مدة الارتداد</small></label><input id="decay" type="range" min="1" max="10" value="6"><span class="val" id="decayV">6s</span></div>
+  <div class="control"><label>Bass<small>الجهير</small></label><input id="bass" type="range" min="-12" max="12" value="5"><span class="val" id="bassV">+5dB</span></div>
+  <div class="control"><label>Treble<small>الترددات العالية</small></label><input id="treble" type="range" min="-12" max="12" value="1"><span class="val" id="trebleV">+1dB</span></div>
+ </div>
+</section>
+<section class="tabpage hidden" id="voice">
+ <div class="panel"><h2>Voice Settings <small>إعدادات الميكروفون</small></h2>
+  <div class="control"><label>Mic Volume<small>مستوى المايك</small></label><input id="mic" type="range" min="0" max="100" value="70"><span class="val" id="micV">70%</span></div>
+  <div class="control"><label>Voice Speed<small>سرعة ملف الصوت</small></label><input id="speed" type="range" min=".6" max="1.4" value="1" step=".05"><span class="val" id="speedV">1.00×</span></div>
+  <div class="note">اضغط تشغيل الميكروفون بالأسفل واسمح بالوصول إليه من Safari. استخدم سماعة لتقليل احتمال الصفير.</div>
+ </div>
+</section>
+<section class="tabpage hidden" id="music">
+ <div class="panel"><h2>Music Player <small>مشغل الملفات الصوتية</small></h2><input class="file" id="audioFile" type="file" accept="audio/*">
+  <div class="actions"><button class="btn primary" id="playFile" disabled>▶ تشغيل الملف</button><button class="btn" id="reverseFile" disabled>↶ عكس الصوت</button><button class="btn" id="pauseFile">Ⅱ إيقاف الملف</button><button class="btn" id="monitorToggle">سماع المايك: مغلق</button></div>
+  <div class="note">يمكن تطبيق نفس المؤثرات على الملف الموسيقي المختار وتشغيله داخل الصفحة.</div>
+ </div>
+</section>
+<section class="tabpage hidden" id="clean">
+ <div class="panel"><h2>Clean-up <small>تنقية الصوت</small></h2>
+  <div class="control"><label>Noise Filter<small>فلتر الضجيج المنخفض</small></label><input id="clean" type="range" min="40" max="400" value="90"><span class="val" id="cleanV">90Hz</span></div>
+  <div class="note">الفلتر يخفف الأصوات المنخفضة جداً فقط، ولا يزيل كل الضوضاء المحيطة.</div>
+ </div>
+</section>
+<div class="panel">
+ <h2>Audio Engine <small>تشغيل المحرك الصوتي</small></h2>
+ <div class="actions">
+  <button class="btn primary" id="start">🎙 تشغيل الميكروفون</button>
+  <button class="btn stop" id="stop" disabled>■ إيقاف الميكروفون</button>
+ </div>
+ <div class="status" id="status">جاهز — شغّل الميكروفون للبدء</div><div class="meter"><span id="meter"></span></div>
+ <p class="note">ملاحظة: المؤثرات تعمل وتُسمع داخل Safari. لا يستطيع iPhone عادةً جعل صفحة الويب ميكروفوناً افتراضياً داخل Discord. ابدأ بمستوى منخفض واستخدم سماعة لتجنب الصفير.</p>
+</div>
+</main>
+<footer>© FRX EAX CONSOLE · MOBILE EDITION</footer>
+</div>
+<script>
+let ctx,stream,source,input,low,high,conv,wet,dry,delay,feedback,master,analyser,monitor,raf,decoded,fileSource,mediaGain;
+const $=id=>document.getElementById(id);
+const presetData={
+ auditorium:[65,54,45,7,3],ballpark:[60,48,40,5,4],bathroom:[90,82,62,5,2],
+ cathedral:[95,76,60,10,5],chapel:[78,65,48,8,4],church:[88,70,52,9,5],
+ concert:[82,66,52,7,4],garage:[48,58,42,3,7],cave:[95,82,58,10,6],
+ arena:[74,62,48,6,5],jazz:[42,30,24,3,2],silver:[92,78,62,8,9]
+};
+function impulse(sec,tail){let n=Math.floor(ctx.sampleRate*sec),b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){let d=b.getChannelData(c);for(let i=0;i<n;i++){let t=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-t,tail)*.5;}}return b;}
+function init(){
+ if(ctx)return;
+ ctx=new(window.AudioContext||window.webkitAudioContext)();
+ input=ctx.createGain();low=ctx.createBiquadFilter();low.type='lowshelf';low.frequency.value=150;
+ high=ctx.createBiquadFilter();high.type='highpass';high.frequency.value=90;
+ conv=ctx.createConvolver();conv.buffer=impulse(6,2.4);
+ wet=ctx.createGain();dry=ctx.createGain();delay=ctx.createDelay(1.2);feedback=ctx.createGain();
+ master=ctx.createGain();monitor=ctx.createGain();monitor.gain.value=0;
+ analyser=ctx.createAnalyser();analyser.fftSize=256;
+ input.connect(high);high.connect(low);low.connect(dry);dry.connect(master);
+ low.connect(conv);conv.connect(wet);wet.connect(master);
+ low.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(master);
+ master.connect(analyser);analyser.connect(monitor);monitor.connect(ctx.destination);
+ apply();
+}
+function apply(){
+ if(!ctx)return;
+ const on=$('enabled').checked,amt=+$('amount').value/100;
+ wet.gain.setTargetAtTime(on?(+$('echo').value/100)*(.1+amt*.72):0,ctx.currentTime,.06);
+ dry.gain.setTargetAtTime(on?.92:1,ctx.currentTime,.06);
+ delay.delayTime.setTargetAtTime(+$('delay').value/1000,ctx.currentTime,.06);
+ feedback.gain.setTargetAtTime(on?Math.min(.68,+$('feedback').value/100):0,ctx.currentTime,.06);
+ low.gain.setTargetAtTime(on?+$('bass').value:0,ctx.currentTime,.06);
+ high.frequency.setTargetAtTime(+$('clean').value||90,ctx.currentTime,.06);
+ master.gain.setTargetAtTime(+$('mic').value/100,ctx.currentTime,.06);
+}
+const fmt={amount:v=>v,echo:v=>v+'%',delay:v=>v+'ms',feedback:v=>v+'%',decay:v=>v+'s',bass:v=>(v>0?'+':'')+v+'dB',treble:v=>(v>0?'+':'')+v+'dB',mic:v=>v+'%',speed:v=>(+v).toFixed(2)+'×',clean:v=>v+'Hz'};
+Object.keys(fmt).forEach(id=>{let el=$(id);if(!el)return;el.addEventListener('input',()=>{let out=$(id+'V');if(out)out.textContent=fmt[id](el.value);if(id==='amount')$('amountText').textContent=el.value;if(id==='decay'&&ctx)conv.buffer=impulse(+el.value,2.4);if(id==='treble'&&ctx){}apply();});});
+document.querySelectorAll('.preset').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
+ const p=presetData[btn.dataset.p];$('presetName').textContent=btn.textContent;
+ ['echo','delay','feedback','decay','bass'].forEach((id,i)=>{$(id).value=p[i];$(id+'V').textContent=fmt[id](p[i]);});
+ $('amount').value=btn.dataset.p==='silver'?100:85;$('amountText').textContent=$('amount').value;
+ if(ctx)conv.buffer=impulse(p[3],2.4);apply();
+}));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.tabpage').forEach(x=>x.classList.add('hidden'));
+ btn.classList.add('active');$(btn.dataset.tab).classList.remove('hidden');
+}));
+$('enabled').addEventListener('change',apply);
+function meterLoop(){if(!analyser)return;let a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteTimeDomainData(a);let sum=0;for(let v of a)sum+=(v-128)**2;$('meter').style.width=Math.min(100,Math.sqrt(sum/a.length)*2.5)+'%';raf=requestAnimationFrame(meterLoop);}
+$('start').onclick=async()=>{
+ try{init();await ctx.resume();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});source=ctx.createMediaStreamSource(stream);source.connect(input);$('status').textContent='الميكروفون يعمل — FRX EAX';$('start').disabled=true;$('stop').disabled=false;meterLoop();}
+ catch(e){$('status').textContent='تعذر تشغيل الميكروفون';alert('افتح الموقع عبر HTTPS، ثم اسمح للميكروفون من إعدادات Safari.');}
+};
+$('stop').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(raf)cancelAnimationFrame(raf);$('status').textContent='تم إيقاف الميكروفون';$('start').disabled=false;$('stop').disabled=true;$('meter').style.width='0%';};
+$('monitorToggle').onclick=()=>{init();let open=monitor.gain.value===0;monitor.gain.setTargetAtTime(open?.7:0,ctx.currentTime,.04);$('monitorToggle').textContent='سماع المايك: '+(open?'مفتوح':'مغلق');ctx.resume();};
+$('audioFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{init();decoded=await ctx.decodeAudioData(await f.arrayBuffer());$('playFile').disabled=false;$('reverseFile').disabled=false;$('status').textContent='تم تحميل الملف';}catch(err){alert('تعذر قراءة الملف. جرّب MP3 أو WAV.');}};
+function playFile(reverse){if(!decoded)return;init();if(fileSource)try{fileSource.stop()}catch{}let b=ctx.createBuffer(decoded.numberOfChannels,decoded.length,decoded.sampleRate);for(let c=0;c<b.numberOfChannels;c++){let a=decoded.getChannelData(c),d=b.getChannelData(c);if(reverse){for(let i=0;i<a.length;i++)d[i]=a[a.length-1-i];}else d.set(a);}fileSource=ctx.createBufferSource();fileSource.buffer=b;fileSource.playbackRate.value=+$('speed').value;mediaGain=ctx.createGain();mediaGain.gain.value=1;fileSource.connect(mediaGain);mediaGain.connect(input);ctx.resume();fileSource.start();$('status').textContent=reverse?'تشغيل الملف بالعكس':'تشغيل الملف مع المؤثرات';}
+$('playFile').onclick=()=>playFile(false);$('reverseFile').onclick=()=>playFile(true);$('pauseFile').onclick=()=>{if(fileSource)try{fileSource.stop()}catch{}$('status').textContent='تم إيقاف الملف';};
+</script>
+</body></html>
